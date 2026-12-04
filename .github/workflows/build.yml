@@ -1,0 +1,20 @@
+name: Build Barrel Reborn
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and package unsigned IPA
+        run: |
+          set -euo pipefail
+          mkdir -p Payload/BarrelReborn.app
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios17.0 -sdk "$SDK" Sources/Barrel.swift -o Payload/BarrelReborn.app/BarrelReborn
+          cp Info.plist Payload/BarrelReborn.app/
+          zip -qr BarrelReborn.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BarrelReborn-unsigned
+          path: BarrelReborn.ipa
